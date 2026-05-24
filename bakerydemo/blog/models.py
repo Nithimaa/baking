@@ -12,6 +12,7 @@ from wagtail.models import Orderable, Page
 from wagtail.search import index
 
 from bakerydemo.base.blocks import BaseStreamBlock
+from bakerydemo.headless import CustomHeadlessMixin
 
 
 class BlogPersonRelationship(Orderable, models.Model):
@@ -49,7 +50,7 @@ class BlogPageTag(TaggedItemBase):
     )
 
 
-class BlogPage(Page):
+class BlogPage(CustomHeadlessMixin, Page):
     """
     A Blog Page
 
@@ -144,7 +145,7 @@ class BlogPage(Page):
     subpage_types = []
 
 
-class BlogIndexPage(RoutablePageMixin, Page):
+class BlogIndexPage(CustomHeadlessMixin, RoutablePageMixin, Page):
     """
     Index page for blogs.
     We need to alter the page model's context to return the child page objects,
@@ -210,10 +211,6 @@ class BlogIndexPage(RoutablePageMixin, Page):
         posts = self.get_posts(tag=tag)
         context = {"self": self, "tag": tag, "posts": posts}
         return render(request, "blog/blog_index_page.html", context)
-
-    def serve_preview(self, request, mode_name):
-        # Needed for previews to work
-        return self.serve(request)
 
     # Returns the child BlogPage objects for this BlogPageIndex.
     # If a tag is used then it will filter the posts by tag.

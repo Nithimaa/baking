@@ -12,6 +12,8 @@ from wagtail.models import Orderable, Page
 from wagtail.search import index
 
 from bakerydemo.base.blocks import BaseStreamBlock
+from bakerydemo.headless import CustomHeadlessMixin
+from bakerydemo.serializers import RichTextSerializer
 
 from .blocks import RecipeStreamBlock
 
@@ -43,7 +45,7 @@ class RecipePersonRelationship(Orderable, models.Model):
     ]
 
 
-class RecipePage(Page):
+class RecipePage(CustomHeadlessMixin, Page):
     """
     Recipe pages are more complex than blog pages, demonstrating more advanced StreamField patterns.
     """
@@ -118,7 +120,7 @@ class RecipePage(Page):
         APIField("subtitle"),
         APIField("introduction"),
         APIField("backstory"),
-        APIField("recipe_headline"),
+        APIField("recipe_headline", serializer=RichTextSerializer()),
         APIField("body"),
         APIField("recipe_person_relationship"),
     ]
@@ -147,7 +149,7 @@ class RecipePage(Page):
     subpage_types = []
 
 
-class RecipeIndexPage(Page):
+class RecipeIndexPage(CustomHeadlessMixin, Page):
     """
     Index page for recipe.
     We need to alter the page model's context to return the child page objects,
